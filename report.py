@@ -21,6 +21,9 @@ def to_md_table(df: pd.DataFrame) -> str:
     """Markdown table renderer with no extra pandas dependencies."""
     if df.empty:
         return "_no data_\n"
+    # Preserve meaningful row labels (e.g. metric names in describe() output)
+    if not isinstance(df.index, pd.RangeIndex):
+        df = df.reset_index().rename(columns={"index": ""})
     lines = ["| " + " | ".join(str(c) for c in df.columns) + " |",
              "|" + "|".join("---" for _ in df.columns) + "|"]
     for _, row in df.iterrows():
@@ -88,6 +91,8 @@ def md_to_html(md_text: str) -> str:
             out.append(f"<h1>{html_mod.escape(s[2:])}</h1>")
         elif s.startswith("## "):
             out.append(f"<h2>{html_mod.escape(s[3:])}</h2>")
+        elif s == "---":
+            out.append("<hr>")
         elif s.startswith("!["):
             alt, src = s[2:].split("](", 1)
             out.append(f"<img src='{html_mod.escape(src.rstrip(')'))}' alt='{html_mod.escape(alt)}'>")
